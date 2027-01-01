@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mekong IT">
 <meta name="theme-color" content="#0b6e66">
 
@@ -20,13 +20,13 @@
 --p1:#d7261e;--p2:#e8730c;--p3:#2f6fd6;--p4:#6b7780}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;background:var(--card)}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;text-align:left}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.app{height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+.app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:640px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
 .top{flex:none;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:var(--brand);color:var(--brandink)}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--brandink);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:13px}
 .top .t{flex:1;line-height:1.15}.top .t b{display:block;font-size:15px}.top .t span{font-size:12px;opacity:.85}
