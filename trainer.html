@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Terminal trainer · Mekong IT</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b6e66">
+
+<meta name="claude:search" content="A phone-friendly Linux command practice terminal with 20 drills a day, split into a morning set and an evening set. Each drill gives a sysadmin task, you type the command, and it checks your answer and shows realistic output. Has command history with an up-arrow key. Like a typing tutor for the Linux shell.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#1f2327);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535b,#a7b0b8);--red:#e8251a;--term:#0b0d0f;--tink:#e9eef2;--tg:#8ee06b;--tb:#6fb3ff;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
+button{font:600 15px system-ui,sans-serif;min-height:44px;border-radius:10px;border:0;cursor:pointer;color:var(--ink);background:var(--panel)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:fixed;top:0;left:0;right:0;height:var(--vvh,100dvh);max-width:720px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+.kb .tabs{display:none}
+.kb .app{padding-bottom:6px}
+.tabs{flex:none;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px}.tabs a{display:grid;place-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;font:600 15px system-ui,sans-serif}
+.tabs button{font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff}
+.task{background:var(--panel);border-radius:12px;padding:8px 12px;flex:none;border-left:0}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px}
+.task p{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.3}
+.bar{height:4px;background:light-dark(#b9c2c9,#2c3237);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+</style>
+<div class="app">
+<div id="rp" hidden style="flex:none;background:var(--panel);border-radius:12px;padding:10px;display:grid;gap:6px"><strong>Your results: tap the box, Select All, Copy, then paste to Claude</strong><textarea id="rt" readonly rows="7" style="width:100%;font:13px var(--mono);border-radius:8px;padding:8px;border:1px solid #9aa4ad;background:var(--bg);color:var(--ink)"></textarea><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button id="rcopy" type="button">Copy</button><button id="rclose" type="button">Close</button></div><span id="rmsg" style="font-size:13px;color:var(--mute)"></span></div>
+<div class="tabs"><a href="./" aria-label="Back to service desk">🎫</a><button id="tm" type="button" aria-pressed="true">Morning</button><button id="te" type="button" aria-pressed="false">Evening</button><button id="res" type="button">Copy results</button></div>
+<style>
+.term{flex:none;height:9.2em;background:var(--term);color:var(--tink);border-radius:12px;padding:12px;font:15px/1.5 var(--mono);overflow-y:auto}
+.l{white-space:pre-wrap;overflow-wrap:anywhere}
+.p{color:var(--tg)}.p b{color:var(--tb);font-weight:400}
+.good{color:var(--tg)}.tip{color:#ffd27a}.err{color:#ff8a80}
+.where{flex:none;background:var(--term);color:var(--tg);font:13px var(--mono);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+.where b{color:var(--tb);font-weight:400}
+.row{flex:none;display:flex;gap:6px;align-items:center;background:var(--term);border-radius:12px;padding:4px 4px 4px 10px;border:2px solid #3a4148}
+.row:focus-within{border-color:var(--tg)}
+#cmd{flex:1;background:transparent;border:0;color:#fff;caret-color:#8ee06b;font:17px var(--mono);min-height:44px;outline:none}
+#run{background:var(--red);color:#fff;padding:0 16px}
+.keys{flex:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.keys button{font:600 17px var(--mono);padding:0}
+.keys .hk{background:light-dark(#c3cbd2,#2c3237)}
+.acts{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.acts button{min-height:40px;font-size:14px}
+.keys button{min-height:42px}
+</style>
+<div class="term" id="term" aria-live="polite"></div>
+<div class="task"><div class="meta"><span id="tag">Moving around</span><span id="prog">1 of 10</span></div><p id="task">Loading…</p><div class="bar"><i id="fill"></i></div></div>
+<div class="where" id="pr">chan@Chann-EliteBook:~$</div>
+<form class="row" id="form" autocomplete="off">
+<input id="cmd" placeholder="type here" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Type a command">
+<button id="run" type="submit">Run</button>
+</form>
+<div class="keys" id="keys"></div>
+<div class="acts"><button id="hint" type="button">Hint</button><button id="show" type="button">Answer</button><button id="skip" type="button">Next</button><button id="redo" type="button">Redo set</button></div>
+</div>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>
+{
+const D=[
+{g:'Moving around',t:'Show which folder you are in.',a:['pwd'],o:'/home/chan',h:'pwd'},
+{g:'Moving around',t:'Show which user you are logged in as.',a:['whoami'],o:'chan',h:'whoami'},
+{g:'Moving around',t:'List what is in ~/infra',a:['ls ~/infra'],o:'logs  notes  reports  scripts',h:'ls'},
+{g:'Moving around',t:'List what is in ~/infra/reports',a:['ls ~/infra/reports'],o:'day-one.txt  weekly.txt',h:'ls'},
+{g:'Moving around',t:'Go into ~/infra/notes',a:['cd ~/infra/notes'],o:'',n:'~/infra/notes',h:'cd'},
+{g:'Moving around',t:'Go into ~/infra/reports',a:['cd ~/infra/reports'],o:'',n:'~/infra/reports',h:'cd'},
+{g:'Moving around',t:'You are in ~/infra/notes. Go back to your home folder.',c:'~/infra/notes',a:['cd ~','cd'],o:'',n:'~',h:'cd ~'},
+{g:'Moving around',t:'Show ALL files in ~/infra/notes, including hidden ones.',a:['ls -a ~/infra/notes','ls -la ~/infra/notes','ls -al ~/infra/notes'],o:'.  ..  server-info.bak  server-info.txt',h:'ls -a'},
+{g:'Files',t:'Show what is inside ~/infra/notes/server-info.txt',a:['cat ~/infra/notes/server-info.txt'],o:'Server: Chann-EliteBook\nOS: Ubuntu 26.04.1 LTS\nOwner: chan\nStatus: online',h:'cat'},
+{g:'Files',t:'Show what is inside ~/infra/reports/day-one.txt',a:['cat ~/infra/reports/day-one.txt'],o:'Ticket 001 done: installed ubuntu on wsl',h:'cat'},
+{g:'Files',t:'Create a folder called ~/infra/backups',a:['mkdir ~/infra/backups'],o:'',h:'mkdir'},
+{g:'Files',t:'Create a folder called ~/infra/archive',a:['mkdir ~/infra/archive'],o:'',h:'mkdir'},
+{g:'Files',t:'Delete the EMPTY folder ~/infra/archive',a:['rmdir ~/infra/archive'],o:'',h:'rmdir'},
+{g:'Files',t:'Create an empty file ~/infra/backups/test.txt',a:['touch ~/infra/backups/test.txt'],o:'',h:'touch'},
+{g:'Files',t:'Create an empty file ~/infra/logs/app.log',a:['touch ~/infra/logs/app.log'],o:'',h:'touch'},
+{g:'Files',t:'Back up ~/infra/notes/server-info.txt as ~/infra/notes/server-info.bak',a:['cp ~/infra/notes/server-info.txt ~/infra/notes/server-info.bak'],o:'',h:'cp'},
+{g:'Files',t:'Back up ~/infra/reports/weekly.txt as ~/infra/reports/weekly.bak',a:['cp ~/infra/reports/weekly.txt ~/infra/reports/weekly.bak'],o:'',h:'cp'},
+{g:'Files',t:'RESTORE ~/infra/notes/server-info.txt from ~/infra/notes/server-info.bak',a:['cp ~/infra/notes/server-info.bak ~/infra/notes/server-info.txt'],o:'',h:'cp (backup first, then the original)'},
+{g:'Files',t:'Add the line Status: online to the END of ~/infra/notes/server-info.txt',a:['echo "Status: online" >> ~/infra/notes/server-info.txt'],o:'',h:'echo … >>',w:[[/ > /,'One > REPLACES the whole file. Use >> to add to the end.']]},
+{g:'Files',t:'Add the line Backup done to the END of ~/infra/logs/app.log',a:['echo "Backup done" >> ~/infra/logs/app.log'],o:'',h:'echo … >>',w:[[/ > /,'One > REPLACES the whole file. Use >> to add to the end.']]},
+{g:'Files',t:'Open ~/infra/notes/server-info.txt in the text editor.',a:['nano ~/infra/notes/server-info.txt'],o:'[ nano opens. Ctrl+O saves, Ctrl+X exits ]',h:'nano'},
+{g:'Files',t:'Show only the FIRST line of ~/infra/notes/server-info.txt',a:['head -n 1 ~/infra/notes/server-info.txt','head -1 ~/infra/notes/server-info.txt'],o:'Server: Chann-EliteBook',h:'head -n'},
+{g:'Files',t:'Show the FIRST 3 lines of ~/infra/notes/server-info.txt',a:['head -n 3 ~/infra/notes/server-info.txt','head -3 ~/infra/notes/server-info.txt'],o:'Server: Chann-EliteBook\nOS: Ubuntu 26.04.1 LTS\nOwner: chan',h:'head -n'},
+{g:'Files',t:'Show the LAST 2 lines of ~/infra/notes/server-info.txt',a:['tail -n 2 ~/infra/notes/server-info.txt','tail -2 ~/infra/notes/server-info.txt'],o:'Owner: chan\nStatus: online',h:'tail -n'},
+{g:'Files',t:'Delete ~/infra/backups/test.txt, but make Linux ASK first.',a:['rm -i ~/infra/backups/test.txt'],o:"rm: remove regular empty file '/home/chan/infra/backups/test.txt'? y",h:'rm -i',w:[[/^rm ~/,'That deletes with no question. Add -i.']]},
+{g:'Files',t:'Rename ~/infra/reports/day1.txt to ~/infra/reports/day-one.txt',a:['mv ~/infra/reports/day1.txt ~/infra/reports/day-one.txt'],o:'',h:'mv'},
+{g:'Files',t:'Move ~/infra/reports/weekly.bak into ~/infra/backups',a:['mv ~/infra/reports/weekly.bak ~/infra/backups','mv ~/infra/reports/weekly.bak ~/infra/backups/weekly.bak'],o:'',h:'mv'},
+{g:'Permissions',t:'Show the permissions of ~/practice.txt',a:['ls -l ~/practice.txt'],o:'-rw-r--r-- 1 chan chan 0 Dec 19 07:45 /home/chan/practice.txt',h:'ls -l',w:[[/ls -1/,'That is the number 1. Use lowercase L: -l']]},
+{g:'Permissions',t:'Remove READ from OTHERS on ~/practice.txt',a:['chmod o-r ~/practice.txt'],o:'',after:'-rw-r----- 1 chan chan 0 Dec 19 07:45 /home/chan/practice.txt',h:'chmod'},
+{g:'Permissions',t:'Give the GROUP write permission on ~/practice.txt',a:['chmod g+w ~/practice.txt'],o:'',after:'-rw-rw---- 1 chan chan 0 Dec 19 07:45 /home/chan/practice.txt',h:'chmod'},
+{g:'Permissions',t:'Take WRITE away from the GROUP on ~/practice.txt',a:['chmod g-w ~/practice.txt'],o:'',after:'-rw-r----- 1 chan chan 0 Dec 19 07:45 /home/chan/practice.txt',h:'chmod'},
+{g:'Permissions',t:'Let OTHERS read ~/practice.txt again.',a:['chmod o+r ~/practice.txt'],o:'',after:'-rw-r--r-- 1 chan chan 0 Dec 19 07:45 /home/chan/practice.txt',h:'chmod'},
+{g:'Permissions',t:'Let the OWNER run the script ~/infra/scripts/backup.sh',a:['chmod u+x ~/infra/scripts/backup.sh'],o:'',after:'-rwxr--r-- 1 chan chan 120 Dec 20 09:10 /home/chan/infra/scripts/backup.sh',h:'chmod (u = owner)'},
+{g:'Permissions',t:'Show the FOLDER /srv/finance itself (not what is inside).',a:['ls -ld /srv/finance'],o:'drwxrwx--- 2 root finance 4096 Dec 18 01:05 /srv/finance',h:'ls -ld'},
+{g:'Permissions',t:'Show the FOLDER /srv/team-notes itself.',a:['ls -ld /srv/team-notes'],o:'drwxr-x--- 2 chan team 4096 Dec 16 09:47 /srv/team-notes',h:'ls -ld'},
+{g:'Users and groups',t:'Create a new user called dara.',a:['sudo adduser dara'],o:"[sudo] password for chan:\ninfo: Adding user `dara' ...\nNew password:\npasswd: password updated successfully",h:'sudo adduser',w:[[/^adduser/,'Creating users needs admin power. Start with sudo.']]},
+{g:'Users and groups',t:'Reset the password for tester.',a:['sudo passwd tester'],o:'New password:\nRetype new password:\npasswd: password updated successfully',h:'sudo passwd',w:[[/^passwd/,'Changing another user needs sudo.']]},
+{g:'Users and groups',t:'Create a group called hr.',a:['sudo groupadd hr'],o:'',h:'sudo groupadd',w:[[/^groupadd/,'Needs admin power. Start with sudo.']]},
+{g:'Users and groups',t:'Show who is in the finance group.',a:['getent group finance'],o:'finance:x:1004:maria',h:'getent group'},
+{g:'Users and groups',t:'Add maria to the finance group.',a:['sudo usermod -aG finance maria'],o:'',h:'sudo usermod -aG',w:[[/ -G /,'-G without -a REPLACES all her groups. Use -aG.'],[/maria finance$/,'Order: GROUP first, then the person.'],[/^usermod/,'Needs sudo.']]},
+{g:'Users and groups',t:'Add dara to the team group.',a:['sudo usermod -aG team dara'],o:'',h:'sudo usermod -aG',w:[[/ -G /,'-G without -a REPLACES all his groups. Use -aG.'],[/dara team$/,'Order: GROUP first, then the person.'],[/^usermod/,'Needs sudo.']]},
+{g:'Users and groups',t:'Show which groups maria is in.',a:['id maria'],o:'uid=1003(maria) gid=1003(maria) groups=1003(maria),100(users),1004(finance)',h:'id'},
+{g:'Users and groups',t:'Make root the owner and finance the group of /srv/finance',a:['sudo chown root:finance /srv/finance'],o:'',h:'sudo chown owner:group',w:[[/^chown/,'Needs sudo.']]},
+{g:'Users and groups',t:'Change ONLY the group of /srv/team-notes/server-info.txt to team.',a:['sudo chgrp team /srv/team-notes/server-info.txt'],o:'',h:'sudo chgrp'},
+{g:'Users and groups',t:'Let the GROUP save files in /srv/finance. root owns it.',a:['sudo chmod g+w /srv/finance'],o:'',h:'sudo chmod',w:[[/^chmod/,'root owns this folder, so start with sudo.'],[/^sudo g/,'sudo is not a command by itself: sudo chmod …']]},
+{g:'Users and groups',t:'Lock OTHERS out of /srv/finance (remove read and execute). root owns it.',a:['sudo chmod o-rx /srv/finance','sudo chmod o-xr /srv/finance'],o:'',after:'drwxrwx--- 2 root finance 4096 Dec 18 01:05 /srv/finance',h:'sudo chmod',w:[[/^chmod/,'root owns this folder, so start with sudo.'],[/^sudo o-/,'sudo is not a command by itself: sudo chmod …']]},
+{g:'Users and groups',t:'Become maria, with a fresh login.',a:['su - maria'],o:'Password:\nmaria@Chann-EliteBook:~$',h:'su -',w:[[/su -maria/,'Add a space after the dash: su - maria']]},
+{g:'Installing software',nw:'2026-12-27',t:'Refresh apt\'s list of available packages.',a:['sudo apt update'],o:'Hit:1 http://archive.ubuntu.com/ubuntu resolute InRelease\n...\n61 packages can be upgraded.',h:'sudo apt update',w:[[/^apt/,'Needs sudo.'],[/upgrade/,'upgrade INSTALLS updates. You want to refresh the LIST first.']]},
+{g:'Installing software',nw:'2026-12-27',t:'Install the tree tool.',a:['sudo apt install tree','sudo apt install tree -y','sudo apt install -y tree'],o:'Installing:\n  tree\nSetting up tree (2.3.1-1) ...',h:'sudo apt install',w:[[/^apt/,'Needs sudo.']]},
+{g:'Installing software',nw:'2026-12-27',t:'Show ~/infra as a folder picture.',a:['tree ~/infra'],o:'/home/chan/infra\n├── logs\n├── notes\n│   ├── server-info.bak\n│   └── server-info.txt\n├── reports\n│   ├── day-one.txt\n│   └── weekly.txt\n└── scripts\n\n5 directories, 4 files',h:'tree'},
+{g:'Installing software',nw:'2026-12-27',t:'Find where the tree program file lives.',a:['which tree'],o:'/usr/bin/tree',h:'which'},
+{g:'Installing software',nw:'2026-12-27',t:'Check whether nginx is installed. (It is not.)',a:['which nginx'],o:'',after2:'(no output = not installed)',h:'which'},
+{g:'Installing software',nw:'2026-12-27',t:'Remove the tree tool.',a:['sudo apt remove tree','sudo apt remove tree -y','sudo apt remove -y tree'],o:'REMOVING:\n  tree\nContinue? [Y/n] y\nRemoving tree (2.3.1-1) ...',h:'sudo apt remove',w:[[/^apt/,'Needs sudo.']]},
+{g:'Installing software',nw:'2026-12-27',t:'Install the htop tool (a live view of running programs).',a:['sudo apt install htop','sudo apt install htop -y','sudo apt install -y htop'],o:'Installing:\n  htop\nSetting up htop ...',h:'sudo apt install',w:[[/^apt/,'Needs sudo.']]},
+{g:'Installing software',nw:'2026-12-27',t:'Patch the server: install all available updates.',a:['sudo apt upgrade','sudo apt upgrade -y','sudo apt -y upgrade'],o:'Upgrading: 61\nContinue? [Y/n] y\n...',h:'sudo apt upgrade',w:[[/^apt/,'Needs sudo.'],[/update$/,'update only refreshes the LIST. Patching is upgrade.']]}];
+const K=['↑','↓','~','/','-','.','"','>','|'];
+const $=i=>document.getElementById(i),term=$('term'),cmd=$('cmd');
+const SK='busterm-v2';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const NEW_TAG='2026-12-27';
+const STK='busterm-stats';let st={};try{st=JSON.parse(localStorage.getItem(STK))||{}}catch(e){}
+const saveSt=()=>{try{localStorage.setItem(STK,JSON.stringify(st))}catch(e){}};
+const rec=d=>{const k=d.a[0];return st[k]||(st[k]={m:0,h:0,k:0,ok:0})};
+const weak=i=>{const r=st[D[i].a[0]];return r?r.m*2+r.h-r.k*2:0};
+const pick=day=>{let x=[...day].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);const r=()=>(x=(x*1664525+1013904223)>>>0)/4294967296;
+ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const all=mix(D.map((_,i)=>i)),out=[];const add=i=>{if(!out.includes(i)&&out.length<20)out.push(i)};
+ all.filter(i=>NEW_TAG&&D[i].nw===NEW_TAG).slice(0,6).forEach(add);
+ all.filter(i=>weak(i)>0).sort((a,b)=>weak(b)-weak(a)).slice(0,8).forEach(add);
+ all.forEach(add);return mix(out)};
+let flag={key:'',m:false,h:false};
+const fl=d=>{if(flag.key!==d.a[0])flag={key:d.a[0],m:false,h:false};return flag};
+let s,hist=[],hp=0,cwd='~';
+const fresh=()=>({day:today(),set:pick(today()),sess:0,pos:[0,0],done:[]});
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify({s,hist}))}catch(e){}};
+const norm=x=>x.trim().replace(/\s+/g,' ').replace(/\/home\/chan/g,'~').replace(/'/g,'"').replace(/(\S)\/(\s|$)/g,'$1$2');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pr=c=>`<span class="p">chan@Chann-EliteBook:<b>${esc(c)}</b>$</span> `;
+const line=h=>{const d=document.createElement('div');d.className='l';d.innerHTML=h;term.appendChild(d);term.scrollTop=term.scrollHeight};
+const cur=()=>s.set[s.sess*10+s.pos[s.sess]];
+function show(){
+ $('tm').setAttribute('aria-pressed',s.sess===0);$('te').setAttribute('aria-pressed',s.sess===1);
+ const p=s.pos[s.sess],doneHere=s.done.filter(k=>Math.floor(k/10)===s.sess).length;
+ $('fill').style.width=doneHere*10+'%';
+ if(p>=10){$('task').textContent=s.sess===0?'Morning set done. Evening set opens on the Evening tab.':'All 20 done for today. A new set comes tomorrow.';$('tag').textContent='Finished';$('prog').textContent='10 of 10';cwd='~';$('pr').innerHTML=pr('~');return}
+ const d=D[cur()];cwd=d.c||'~';
+ $('task').textContent=d.t;$('tag').textContent=d.g;$('prog').textContent=`${p+1} of 10`;
+ $('pr').innerHTML=pr(cwd);
+}
+function next(){if(s.pos[s.sess]<10)s.pos[s.sess]++;save();term.innerHTML='';show()}
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();const raw=cmd.value;if(!raw.trim())return;
+ hist.push(raw);if(hist.length>50)hist.shift();hp=hist.length;cmd.value='';
+ line(pr(cwd)+esc(raw));
+ const n=norm(raw);if(n==='clear'){term.innerHTML='';save();return}
+ if(s.pos[s.sess]>=10){save();return}
+ const d=D[cur()];
+ if(d.a.map(norm).includes(n)){
+  if(d.o)line(esc(d.o));if(d.after2)line('<span class="tip">'+esc(d.after2)+'</span>');
+  if(d.after){line(pr(cwd)+'ls -l');line(esc(d.after))}
+  if(d.n){cwd=d.n;$('pr').innerHTML=pr(cwd)}
+  const k=s.sess*10+s.pos[s.sess];if(!s.done.includes(k)){s.done.push(k);const r=rec(d),f=fl(d);r.ok++;if(!f.m&&!f.h)r.k++;else r.k=0;st._since=st._since||today();saveSt()}
+  line('<span class="good">✓ Correct. Press Next, or ↑ and run it again.</span>');show();
+ }else{
+  const kk=s.sess*10+s.pos[s.sess];if(s.done.includes(kk)){line('<span class="tip">This task is already done. Press Next for the next one.</span>');save();return}
+  const f=fl(d);if(!f.m){f.m=true;rec(d).m++;st._since=st._since||today();saveSt()}
+  const w=(d.w||[]).find(([r])=>r.test(n));
+  line(w?`<span class="tip">${esc(w[1])}</span>`:'<span class="err">Not quite.</span> <span class="tip">Check the command, the option and the full path.</span>');
+ }
+ save();
+});
+const recall=dir=>{if(!hist.length)return;hp=Math.max(0,Math.min(hist.length,hp+dir));cmd.value=hp<hist.length?hist[hp]:'';cmd.focus();const L=cmd.value.length;cmd.setSelectionRange(L,L)};
+cmd.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();recall(-1)}else if(e.key==='ArrowDown'){e.preventDefault();recall(1)}});
+$('keys').innerHTML=K.map((k,i)=>`<button type="button" class="${i<2?'hk':''}" data-k="${esc(k)}" aria-label="${i===0?'Previous command':i===1?'Next command':'Insert '+esc(k)}">${esc(k)}</button>`).join('');
+$('keys').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='↑')return recall(-1);if(k==='↓')return recall(1);const p=cmd.selectionStart??cmd.value.length,q=cmd.selectionEnd??p;cmd.value=cmd.value.slice(0,p)+k+cmd.value.slice(q);cmd.focus();cmd.setSelectionRange(p+k.length,p+k.length)});
+const helped=()=>{const d=D[cur()],f=fl(d);if(!f.h){f.h=true;rec(d).h++;saveSt()}};
+$('hint').onclick=()=>{const p=s.pos[s.sess];if(p<10){helped();line('<span class="tip">Use: '+esc(D[cur()].h)+'</span>')}};
+$('show').onclick=()=>{const p=s.pos[s.sess];if(p<10){helped();line('<span class="tip">Answer: '+esc(D[cur()].a[0])+'  (now type it yourself)</span>')}};
+$('res').onclick=()=>{const rows=Object.entries(st).filter(([k])=>k[0]!=='_');const done=rows.reduce((t,[,r])=>t+r.ok,0);
+ const bad=rows.filter(([,r])=>r.m||r.h).sort((a,b)=>(b[1].m*2+b[1].h)-(a[1].m*2+a[1].h)).slice(0,12);
+ const txt='Bus terminal results (since '+(st._since||today())+', up to '+today()+')\nDrills completed: '+done+'\nNeeds work:\n'+(bad.length?bad.map(([k,r])=>'- '+k+' | missed '+r.m+', help '+r.h+', streak '+r.k).join('\n'):'- nothing yet');
+ $('rt').value=txt;$('rmsg').textContent='';$('rp').hidden=false;$('rp').style.display='grid';};
+$('rcopy').onclick=()=>{const t=$('rt');t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+ const done=m=>$('rmsg').textContent=m;
+ try{navigator.clipboard.writeText(t.value).then(()=>done('Copied. Paste it to Claude.'),()=>done(ok?'Copied. Paste it to Claude.':'Text is selected: use your phone\'s Copy.'))}catch(e){done(ok?'Copied. Paste it to Claude.':'Text is selected: use your phone\'s Copy.')}};
+$('rclose').onclick=()=>{$('rp').hidden=true;$('rp').style.display='none'};
+$('skip').onclick=next;
+$('redo').onclick=()=>{s.pos[s.sess]=0;s.done=s.done.filter(k=>Math.floor(k/10)!==s.sess);save();term.innerHTML='';line('<span class="good">Set restarted. Same 10 commands, from the top.</span>');show()};
+const vv=window.visualViewport;const fit=()=>{const h=vv?vv.height:innerHeight;document.documentElement.style.setProperty('--vvh',h+'px');document.body.classList.toggle('kb',h<innerHeight*0.75||h<520);window.scrollTo(0,0)};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}addEventListener('resize',fit);cmd.addEventListener('focus',()=>setTimeout(fit,50));fit();
+$('tm').onclick=()=>{s.sess=0;save();term.innerHTML='';show()};
+$('te').onclick=()=>{s.sess=1;save();term.innerHTML='';show()};
+const start=d=>{let v=null;try{v=JSON.parse(localStorage.getItem(SK))}catch(e){}if(d&&d.s)v=d;
+ if(v&&v.s&&v.s.day===today()&&Array.isArray(v.s.set)&&v.s.set.every(i=>i<D.length)){s=v.s}else{s=fresh();if(new Date().getHours()>=15)s.sess=1}
+ hist=Array.isArray(v&&v.hist)?v.hist:[];hp=hist.length;save();show()};
+window.claude?.hot?.snapshot?.(()=>({s,hist}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
