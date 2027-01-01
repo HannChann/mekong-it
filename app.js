@@ -147,7 +147,7 @@ function promo(){
 
 // ===== Sync (online → private database) =====
 let db=null,syncT=null,syncing=false,syncState='offline';
-function setSync(s){syncState=s;const el=$('#sync');if(el){el.dataset.s=s;el.title={offline:'Offline – saved on this device',pending:'Will sync when online',ok:'Synced',busy:'Syncing…'}[s]}}
+function setSync(s){if(window.MekongSync&&MekongSync.on()){const el=$('#sync');if(el){el.dataset.s={ok:'ok',busy:'busy',pending:'pending',off:'offline',error:'pending'}[MekongSync.state]||'offline';el.title=MekongSync.label()}return}syncState=s;const el=$('#sync');if(el){el.dataset.s=s;el.title={offline:'Offline – saved on this device',pending:'Will sync when online',ok:'Synced',busy:'Syncing…'}[s]}}
 function schedSync(){setSync(db&&navigator.onLine?'pending':'offline');clearTimeout(syncT);syncT=setTimeout(flush,2500)}
 async function flush(){
   if(!db||syncing||!navigator.onLine){setSync(db?'pending':'offline');return}

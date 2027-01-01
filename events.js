@@ -8,6 +8,17 @@ document.addEventListener('click',e=>{
   switch(a){
   case 'close':closeSheet();render();break;
   case 'clockin':startShift();render();toast('Shift started. Good luck!');break;
+  case 'syncsetup':sheet(`<div class="shh"><h3>Set up sync</h3>${X}</div>
+    <p>Do this once on each device. It takes 3 minutes the first time.</p>
+    <ol class="steps"><li>On GitHub: <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Or open <b>github.com/settings/personal-access-tokens/new</b></li>
+    <li>Name: <b>mekong-sync</b> · Expiration: <b>1 year</b></li><li>Repository access: <b>Only select repositories → mekong-it-save</b></li>
+    <li>Permissions → Repository permissions → <b>Contents: Read and write</b></li><li>Generate token → copy it → paste it below</li></ol>
+    <label>Sync key (your token)<input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p class="k">It's saved only on this device and only opens your private save repo. Save a copy in your password manager for your other device.</p>
+    <p id="terr" class="bad"></p><button class="pri-btn" data-a="doconnect">Connect</button>`);break;
+  case 'doconnect':{const b=$('[data-a=doconnect]');b.disabled=true;b.textContent='Connecting…';MekongSync.connect(val('tok')).then(err=>{if(err){$('#terr').textContent=err;b.disabled=false;b.textContent='Connect'}else{closeSheet();render();toast('Sync is on ✅')}});break}
+  case 'syncnow2':MekongSync.syncNow().then(()=>{render()});toast('Syncing…');break;
+  case 'syncoff':MekongSync.disconnect();render();toast('Sync turned off on this device');break;
   case 'train':startShift(true);render();toast('Training started. Open the first ticket.');break;
   case 'playbooks':playbooks();break;
   case 'hint':{const st=guideSteps(i);const n=st.findIndex(s=>!s.tip&&!s.done);if(n<0)break;if(i.hintIx===n&&!st[n].done){toast('Mony already told you: see the card above');break}i.hintIx=n;i.hints=(i.hints||0)+1;sys(i,'🧑‍💼 Asked Mony for the next step');save();render();$('#main').scrollTop=0;break}
@@ -109,6 +120,8 @@ document.addEventListener('change',e=>{const id=e.target.id;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){closeSheet();render()}});
 window.addEventListener('online',()=>{pull()});
+if(window.MekongSync)MekongSync.onChange(()=>{setSync(syncState);const l=$('#synclbl');if(l)l.textContent=MekongSync.label()});
+window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(render,150)});
 
 // ===== Boot =====
 S=load();

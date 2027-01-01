@@ -18,7 +18,10 @@ function render(){
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
   $('#clk').textContent=S.shift?clockStr(S.shift.clock):'Off shift';
   $('#medot').hidden=!S.mgr.some(m=>!m.read);
-  $('#main').innerHTML=({queue:vQueue,ticket:vTicket,dir:vDir,m365:vM365,kb:vKb,me:vMe}[UI.view]||vQueue)();
+  const wide=matchMedia('(min-width:900px)').matches;document.body.classList.toggle('wide',wide);
+  if(wide&&(UI.view==='queue'||UI.view==='ticket')){const i=UI.no&&S.tix[UI.no];
+    $('#main').innerHTML=`<div class="split"><div class="lpane">${vQueue()}</div><div class="rpane">${UI.view==='ticket'&&i?vTicket():'<div class="card empty pick"><p>Select a ticket from the queue.</p></div>'}</div></div>`}
+  else $('#main').innerHTML=({queue:vQueue,ticket:vTicket,dir:vDir,m365:vM365,kb:vKb,me:vMe}[UI.view]||vQueue)();
   if(UI.view==='dir')renderDirList();if(UI.view==='m365')renderCloudList();
   setSync(syncState);
 }
@@ -41,7 +44,7 @@ function vQueue(){
   if(!actionable()&&ne!==null)h+=`<button class="sec-btn wide" data-a="skip">⏩ Skip ahead to ${clockStr(ne)}</button>`;
   if(shiftComplete())h+=`<div class="card hero"><h2>All tickets done 🎉</h2><button class="pri-btn" data-a="endshift">Clock out</button></div>`;
   if(done.length)h+=`<div class="sub">Closed this shift</div>`+done.map(rowT).join('');return h}
-function rowT(i){const u=U(i.user);return `<button class="trow" data-a="open" data-no="${i.no}">
+function rowT(i){const u=U(i.user);return `<button class="trow${UI.view==='ticket'&&UI.no===i.no?' sel':''}" data-a="open" data-no="${i.no}">
  <div class="tl">${pill(i.triage&&i.triage.pri)}<span class="num">${tk(i.no)}</span>${stChip(i)}<span class="sla">${slaTxt(i)}</span></div>
  <div class="tt">${esc(T(i).subj(u))}</div><div class="tf">${esc(u.first+' '+u.last)} · ${esc(u.dept)} · ${esc(T(i).channel)}${i.triage?' · '+esc(i.triage.type):''}</div></button>`}
 function summaryCard(s){return `<div class="card"><div class="k">Last shift · ${esc(s.name)}</div><div class="stats"><div><b>${s.n}</b><span>tickets</span></div><div><b>${s.avg}</b><span>avg score</span></div><div><b>${s.sla}/${s.n}</b><span>in SLA</span></div><div><b class="${s.sec?'bad':''}">${s.sec}</b><span>security</span></div></div></div>`}
@@ -185,7 +188,8 @@ function vMe(){
   <div class="card"><h3>My knowledge articles</h3><p class="k">Write up a fix you learned, in your own words. Your manager approves them.</p>
    ${S.kb.map(k=>`<button class="urow" data-a="mykb" data-id="${esc(k.id)}"><div><b>${k.approved?'✅ ':''}${esc(k.title)}</b><span>${k.approved?'Approved':k.feedback?'Feedback: '+esc(k.feedback):'Waiting for review'}</span></div></button>`).join('')}
    <button class="sec-btn wide" data-a="newkb">＋ Write an article</button></div>
-  <div class="card"><h3>${window.PWA?'Weekly report':'Sync & backup'}</h3>${window.PWA?'<p class="k">Works offline. On Sunday, tap <b>Copy weekly report</b> and paste it to Claude. To get your manager\'s feedback, paste the code he gives you into <b>Code from Vannak</b>.</p>':`<p class="k">${{offline:'Offline — everything is saved on this device.',pending:'Changes will sync when you have signal.',ok:'Synced with your manager.',busy:'Syncing…'}[syncState]}</p>`}
+  ${window.PWA&&window.MekongSync?`<div class="card"><h3>Sync across devices</h3>${MekongSync.on()?`<p>✅ Connected · <span id="synclbl">${esc(MekongSync.label())}</span></p><p class="k">This device: ${esc(MekongSync.device())}. Your phone and laptop share one save. Open the app on either one and carry on where you left off.</p><div class="btns"><button data-a="syncnow2">Sync now</button><button data-a="syncoff">Disconnect</button></div>`:`<p>Share one save between your phone and laptop: start a ticket on one, finish it on the other.</p><button class="pri-btn" data-a="syncsetup">Set up sync</button>`}</div>`:''}
+  <div class="card"><h3>${window.PWA?'Weekly report':'Sync & backup'}</h3>${window.PWA?'<p class="k">For your manager: tap <b>Copy weekly report</b> and paste it to Claude. Paste codes from Vannak into <b>Code from Vannak</b>.</p>':`<p class="k">${{offline:'Offline — everything is saved on this device.',pending:'Changes will sync when you have signal.',ok:'Synced with your manager.',busy:'Syncing…'}[syncState]}</p>`}
    <div class="btns">${window.PWA?'<button data-a="export">Copy weekly report</button><button data-a="import">Code from Vannak</button>':'<button data-a="syncnow">Sync now</button><button data-a="export">Backup code</button><button data-a="import">Restore</button>'}<button data-a="theme">Theme</button></div></div></div>`}
 
 // ---------- ticket action sheets ----------
