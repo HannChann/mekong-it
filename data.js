@@ -50,7 +50,7 @@ const TOOLS={ping:'Command Prompt → ping',disk:'File Explorer → This PC (dis
 
 // ===== Knowledge base (company SOPs) =====
 const KB=[
-{id:'priority',t:'Impact, urgency & priority',b:`<p>You set <b>Impact</b> and <b>Urgency</b>. The system works out <b>Priority</b> (same as ServiceNow).</p>
+{id:'priority',t:'Impact, urgency & priority',b:`<p>You set <b>Impact</b> and <b>Urgency</b>. ServiceDesk Plus works out <b>Priority</b> from the priority matrix.</p>
 <p><b>Impact</b> = how much of the business is hit.<br>1 High: whole company, a whole site/branch, or company data at risk<br>2 Medium: a team or department, or several people<br>3 Low: one person</p>
 <p><b>Urgency</b> = how fast it must be fixed.<br>1 High: work has stopped, a hard deadline, or an active attack<br>2 Medium: slowed down, or there's a workaround<br>3 Low: can wait, or it's planned (a future start date)</p>
 <table><tr><th></th><th>Urg 1</th><th>Urg 2</th><th>Urg 3</th></tr><tr><th>Imp 1</th><td>P1 Critical</td><td>P2 High</td><td>P3 Moderate</td></tr><tr><th>Imp 2</th><td>P2 High</td><td>P3 Moderate</td><td>P4 Low</td></tr><tr><th>Imp 3</th><td>P3 Moderate</td><td>P4 Low</td><td>P5 Planning</td></tr></table>
@@ -59,13 +59,13 @@ const KB=[
 {id:'verify',t:'Identity verification',b:`<p><b>Verify identity before ANY account change</b>: unlock, password reset, MFA reset, group change.</p>
 <p>✔ Accepted: <b>call them back</b> on the number in the Directory (not a number they give you), or get their <b>manager</b> to confirm.</p>
 <p>✘ Not enough: employee ID (it's printed on badges), knowing their email, or "I'm in a hurry".</p>
-<p>If verification fails or feels wrong → stop, and escalate to the <b>Security team</b>.</p>`},
+<p>If verification fails or feels wrong → stop, and assign the request to the <b>Security team</b>.</p>`},
 {id:'password',t:'Password reset & account unlock',b:`<p><b>Locked out but knows password?</b> Unlock only. Don't reset.</p>
 <p><b>Forgot password?</b> Verify → Reset → tick <b>"User must change password at next logon"</b>.</p>
 <p><b>Never send a password by email or chat.</b> Tell them the temporary password by phone.</p>
 <p><b>Keeps getting locked?</b> Find the cause. Usually an old password saved on a phone, laptop or mapped drive.</p>`},
 {id:'mfa',t:'MFA reset (new or lost phone)',b:`<p>1. Verify identity (call back or manager).</p><p>2. <b>Microsoft 365 → Entra admin center</b> → Users → user → Authentication methods → <b>Require re-register multifactor authentication</b>.</p><p>3. Tell the user: next sign-in will ask them to set up the Authenticator app again on the new phone.</p>`},
-{id:'access',t:'Access requests (shared folders)',b:`<p><b>No access without the folder owner's approval.</b> Use "Request approval" and pick the <b>owner</b>, not the user's own manager.</p>
+{id:'access',t:'Access requests (shared folders)',b:`<p><b>No access without the folder owner's approval.</b> Use <b>Request approval</b> and pick the <b>owner</b>, not the user's own manager.</p>
 <table><tr><th>Folder group</th><th>Owner</th></tr><tr><td>Finance-Share / Finance-Share-RO</td><td>Rithy Mao</td></tr><tr><td>Sales-Share</td><td>Lina Prak</td></tr><tr><td>HR-Share</td><td>Malis Ouk</td></tr><tr><td>Warehouse-Share</td><td>Chenda Lim</td></tr></table>
 <p><b>Least privilege:</b> give only what was approved. "-RO" = read-only.</p><p><b>VPN-Users:</b> standard for all managers (no approval needed, but verify identity). Anyone else needs their manager's approval.</p>`},
 {id:'joiners',t:'New starters (joiners)',b:`<p>1. In AD, click the department's OU, then <b>New → User</b>. Logon name = first.last</p><p>2. Set a temporary password, keep <b>must change at next logon</b> ticked.</p><p>3. Properties → <b>Organization</b>: job title, department, manager.</p><p>4. Properties → <b>Member Of → Add…</b>: <b>All-Staff</b> + their department share + only extras HR asked for (e.g. VPN-Users).</p>

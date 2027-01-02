@@ -53,27 +53,27 @@ document.addEventListener('click',e=>{
   case 'debrief':showDebrief(S.tix[+d.no]);UI.view='ticket';render();break;
   // --- AD ---
   case 'ou':UI.ou=d.ou;render();break;
-  case 'user':UI.tab='General';userSheet(d.u,'General');break;
+  case 'user':UI.sel=d.u;UI.tab='General';userSheet(d.u,'General');break;
   case 'utab':userSheet(UI.uSam,d.t);break;
-  case 'ad':if(adOp(d.op,d.u))userSheet(d.u);break;
-  case 'applyGen':{const u=U(d.u),v=val('gdesc').trim();if(v!==u.desc&&adOp('desc',d.u,v))userSheet(d.u,'General');else toast('No changes');break}
-  case 'applyAcc':{const u=U(d.u);const un=$('#aunlock').checked,mc=$('#amust').checked,dis=$('#adis').checked;let n=0;
-    if(un&&u.locked&&adOp('unlock',d.u,null,1))n++;if(mc!==u.mustChange&&adOp('mustchange',d.u,mc,1))n++;if(dis===u.enabled&&adOp(dis?'disable':'enable',d.u,null,1))n++;
-    if(n){toast(`Applied — logged to ${tk(S.active)}`);userSheet(d.u,'Account')}else if(needTicket())toast('No changes');break}
-  case 'applyOrg':{const j=needTicket();if(!j)break;const u=U(d.u);const t=val('otitle').trim(),dp=val('odept').trim(),m=val('omgr');
-    if(t===u.title&&dp===u.dept&&m===u.mgr){toast('No changes');break}
-    u.title=t;u.dept=dp;u.mgr=m;act(j,'org',d.u);sys(j,`🗂 ${d.u}: Organization updated (title "${t}", department "${dp}", manager ${m?nm(m):'none'})`);adv(2);save();toast(`Applied — logged to ${tk(j.no)}`);userSheet(d.u,'Organization');break}
+  case 'ad':hideCtx();if(adOp(d.op,d.u)){if($('#sheet').hidden)renderDirList();else userSheet(d.u)}break;
+  case 'usel':UI.sel=d.u;renderDirList();break;
+  case 'uprops':hideCtx();UI.tab='General';userSheet(d.u,'General');break;
+  case 'dlgapply':applyTab(d.u);break;
+  case 'dlgok':{const r=applyTab(d.u,true);if(r!==false){closeSheet();render()}break}
+  case 'adrefresh':renderDirList();toast('Refreshed');break;
+  case 'adfind':{const q=$('#q');if(q){q.focus();q.select()}break}
+  case 'm365refresh':renderCloudList();toast('Refreshed');break;
   case 'gadd':pickGroup(d.u);break;
   case 'gcheck':checkNames();break;
   case 'gchoose':$('#gname').value=d.g;checkNames();break;
   case 'gok':{const g=checkNames();if(g){if(U(d.u).groups.includes(g)){toast('Already a member of '+g);break}if(adOp('addg',d.u,g))userSheet(d.u,'Member Of')}break}
   case 'grem':{const s=document.querySelector('input[name=gsel]:checked');if(!s){toast('Select a group first');break}
     if(s.value==='Domain Users'){toast("Can't remove: Domain Users is the user's primary group");break}if(adOp('remg',d.u,s.value))userSheet(d.u,'Member Of');break}
-  case 'mv':sheet(`<div class="shh"><h3>Move</h3>${X}</div><p>Move object into container:</p>${OUS.map(o=>`<label class="grow"><input type="radio" name="mvsel" value="${esc(o)}" ${U(d.u).ou===o?'checked':''}><b>📁 ${esc(o)}</b></label>`).join('')}<button class="pri-btn" data-a="domove" data-u="${d.u}">OK</button>`);break;
-  case 'domove':{const s=document.querySelector('input[name=mvsel]:checked');if(!s)break;if(s.value===U(d.u).ou){closeSheet();break}if(adOp('move',d.u,s.value)){closeSheet();renderDirList();userSheet(d.u)}break}
-  case 'pwd':if(needTicket())pwdSheet(d.u);break;
+  case 'mv':hideCtx();sheet(wdlg('Move',`<p>Move object into container:</p><div class="wlistbox tall">${OUS.map(o=>`<label class="wrow"><input type="radio" name="mvsel" value="${esc(o)}" ${U(d.u).ou===o?'checked':''}>${WIN.ou}<span>${esc(DOMAIN+'/'+o)}</span></label>`).join('')}</div>`,`${wbtn('OK','domove',`data-u="${d.u}"`,1)}${wbtn('Cancel','close')}`),'win-dlg');break;
+  case 'domove':{const s=document.querySelector('input[name=mvsel]:checked');if(!s)break;if(s.value===U(d.u).ou){closeSheet();break}if(adOp('move',d.u,s.value)){closeSheet();renderDirList()}break}
+  case 'pwd':hideCtx();if(needTicket())pwdSheet(d.u);break;
   case 'dopwd':doPwd(d.u);break;
-  case 'newuser':if(UI.ou==='All'){toast('Select an OU first — New ▸ User creates the user inside the selected OU');break}if(needTicket()){UI.nu={};newUserSheet(1)}break;
+  case 'newuser':if(UI.ou==='All'||CONTAINERS.includes(UI.ou)){toast('Select a department OU in the tree first. New User creates the user inside the selected OU.');break}if(needTicket()){UI.nu={};newUserSheet(1)}break;
   case 'nu2':{const f=val('nf').trim(),l=val('nl').trim(),s=val('nsam').trim();if(!f||!l||!s){toast('First name, last name and user logon name are required');break}
     if(/[^a-zA-Z0-9._-]/.test(s)){toast('The logon name contains characters that are not allowed');break}Object.assign(UI.nu,{f,l,i:val('ni'),s});newUserSheet(2);break}
   case 'nu1':newUserSheet(1);break;
@@ -110,12 +110,24 @@ document.addEventListener('click',e=>{
   case 'theme':{const r=document.documentElement;const t=r.dataset.theme==='dark'?'light':r.dataset.theme==='light'?'':'dark';if(t)r.dataset.theme=t;else delete r.dataset.theme;try{localStorage.setItem(SK+'-theme',t)}catch(_){}toast('Theme: '+(t||'auto'));break}
   }
 });
+function applyTab(sam,ok){const t=UI.tab,u=U(sam);
+  if(t==='General'){const v=val('gdesc').trim();if(v===u.desc)return null;return adOp('desc',sam,v)?(ok||userSheet(sam,'General'),true):false}
+  if(t==='Account'){if(!needTicket())return false;const un=$('#aunlock').checked,mc=$('#amust').checked,dis=$('#adis').checked;let n=0;
+    if(un&&u.locked&&adOp('unlock',sam,null,1))n++;if(mc!==u.mustChange&&adOp('mustchange',sam,mc,1))n++;if(dis===u.enabled&&adOp(dis?'disable':'enable',sam,null,1))n++;
+    if(n){toast(`Applied — logged to ${tk(S.active)}`);if(!ok)userSheet(sam,'Account')}return n?true:null}
+  if(t==='Organization'){const tt=val('otitle').trim(),dp=val('odept').trim(),m=val('omgr');if(tt===u.title&&dp===u.dept&&m===u.mgr)return null;
+    const j=needTicket();if(!j)return false;u.title=tt;u.dept=dp;u.mgr=m;act(j,'org',sam);sys(j,`🗂 ${sam}: Organization updated (title "${tt}", department "${dp}", manager ${m?nm(m):'none'})`);adv(2);save();toast(`Applied — logged to ${tk(j.no)}`);if(!ok)userSheet(sam,'Organization');return true}
+  return null}
+document.addEventListener('dblclick',e=>{const r=e.target.closest('.wrow[data-u]');if(r){UI.sel=r.dataset.u;UI.tab='General';userSheet(r.dataset.u,'General')}});
+document.addEventListener('contextmenu',e=>{const r=e.target.closest('.wrow[data-u]');if(r){e.preventDefault();UI.sel=r.dataset.u;renderDirList();showCtx(r.dataset.u,e.clientX,e.clientY)}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctxmenu'))hideCtx()});
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='q'){UI.q=e.target.value;renderDirList()}
   if(id==='cq'){UI.cq=e.target.value;renderCloudList()}
   if(id==='nf'||id==='nl'){const f=$('#nfull');if(f)f.value=(val('nf')+' '+val('nl')).trim()}});
 document.addEventListener('change',e=>{const id=e.target.id;
   if(id==='active'){S.active=e.target.value?+e.target.value:null;save()}
+  if(id==='oupick'){UI.ou=e.target.value;render()}
   if(id==='fimp'||id==='furg'){const p=calcPri();$('#fpri').textContent=p?'P'+p+' - '+PNAME[p]:'—'}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){closeSheet();render()}});
@@ -126,5 +138,6 @@ window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTim
 // ===== Boot =====
 S=load();
 try{const t=localStorage.getItem(SK+'-theme');if(t)document.documentElement.dataset.theme=t}catch(_){}
+[['nv-q','inbox'],['nv-d','tree'],['nv-m','cloud'],['nv-k','book'],['nv-p','user']].forEach(([id,n])=>{const b=$('#'+id);if(b)b.insertAdjacentHTML('afterbegin',ic(n))});
 render();
 (async()=>{try{if(window.claude&&claude.use){db=await claude.use('db');if(db){setSync('pending');pull()}}}catch(_){db=null}})();

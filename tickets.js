@@ -29,7 +29,7 @@ printer:{type:'Incident',typeOk:['Incident'],user:'visal.sok',subj:()=>'Warehous
  ask:[['Is there an error code on the screen?','It says E-304 PAPER JAM. I opened the door and I can see torn paper deep inside. I can\'t reach it.'],['Is it only you, or everyone?','Everyone in the warehouse. 12 people use it.'],['Have you turned it off and on again?','Yes, twice. Still E-304.']],
  tool:{queue:'Queue cleared — 14 stuck jobs removed. Printer still shows E-304 PAPER JAM.',spooler:'Print spooler restarted on the print server. Printer still reports E-304 PAPER JAM.'},
  checks:[[20,'Got the error code',i=>asked(i,0)],[10,'Checked how many people are affected',i=>asked(i,1)],[15,'Tried a quick fix first',i=>toolUsed(i,'queue')||toolUsed(i,'spooler')||asked(i,2)]],
- pro:'Get the error code, check the impact (12 people + a truck deadline = P2), try the quick remote fixes, then hand it to Tier 2 Onsite: "E-304 jam, torn paper deep inside, queue cleared, power-cycled twice, 12 users blocked, 11am truck."'},
+ pro:'Get the error code, check the impact (12 people + a truck deadline = P2), try the quick remote fixes, then assign it to Tier 2 Onsite: "E-304 jam, torn paper deep inside, queue cleared, power-cycled twice, 12 users blocked, 11am truck."'},
 
 mfa:{type:'Incident',typeOk:['Incident','Service Request'],repeat:true,user:'piseth.nhem',pool:['piseth.nhem','phalla.noun','kimsan.ly','sokun.vann','bopha.heng'],
  subj:()=>'New phone – Authenticator app empty',channel:'Phone',cat:'Accounts & passwords',pri:3,priOk:[3],
@@ -58,7 +58,7 @@ phish:{type:'Incident',typeOk:['Incident'],user:'bopha.heng',subj:()=>'Is this e
  body:()=>'I got an email from "Microsoft 365 Team" saying my password expires today and I must click a link to keep it. The link goes to micros0ft-365-verify.com. Is this real? I did NOT click. — Bopha',
  ask:[['Did you click the link or type anything?','No, nothing. It looked strange.'],['Did anyone else get it?','Yes, Malis and Daly got the same email.'],['What time did it arrive?','About 8:15 this morning.']],
  checks:[[15,'Asked if she clicked anything',i=>asked(i,0)],[15,'Found out who else received it',i=>asked(i,1)],[15,'Didn\'t reset her password for no reason',i=>!did(i,'reset')]],
- pro:'Thank her — reporting is exactly right. Tell her not to click. Escalate to Security with the facts: fake domain micros0ft-365-verify.com, received 8:15, also sent to Malis and Daly, nobody clicked. Security can then block the domain for everyone.'},
+ pro:'Thank her — reporting is exactly right. Tell her not to click. Assign it to the Security team with the facts: fake domain micros0ft-365-verify.com, received 8:15, also sent to Malis and Daly, nobody clicked. Security can then block the domain for everyone.'},
 
 slow:{type:'Incident',typeOk:['Incident'],repeat:true,user:'ratha.kim',pool:['ratha.kim','daly.heng','leakhena.ros','dara.keo'],subj:()=>'Computer extremely slow',channel:'Portal',cat:'Hardware & performance',pri:3,priOk:[3,4],noVerify:true,
  body:u=>`My computer is sooo slow. Excel takes 10 minutes to open and everything freezes. Please fix 🙏 — ${u.first}`,
@@ -72,7 +72,7 @@ branchdown:{type:'Incident',typeOk:['Incident'],user:'sreyneang.touch',subj:()=>
  ask:[['Are the lights on the router on?','The power light is on. The "Internet" light is red.'],['Is it everyone at the branch?','Yes, all 6 of us.'],['Was there a power cut?','No, lights and fans are working.']],
  tool:{ping:'Ping to Poipet branch router 10.20.4.1 — Request timed out (100% loss).',restart:'You can\'t reach any Poipet PC to restart it — the branch is offline.'},
  checks:[[15,'Escalated fast (within 12 clock-minutes)',i=>i.closeT-i.arrive<=12],[15,'Checked the network (ping or router lights)',i=>toolUsed(i,'ping')||asked(i,0)],[15,'Confirmed how many are affected',i=>asked(i,1)]],
- pro:'A whole branch down is P1. Spend 2–3 minutes getting facts (router Internet light red, ping times out, all 6 staff, power OK), then escalate to Network immediately. Fixing one PC is pointless when the whole site is offline.'},
+ pro:'A whole branch down is P1. Spend 2–3 minutes getting facts (router Internet light red, ping times out, all 6 staff, power OK), then assign it to the Network team immediately. Fixing one PC is pointless when the whole site is offline.'},
 
 leaver:{type:'Service Request',typeOk:['Service Request'],user:'malis.ouk',target:'tola.pen',subj:()=>'Leaver – Tola Pen',channel:'Email',cat:'Joiners & leavers',pri:3,priOk:[3,4],noVerify:true,
  body:()=>'Hi IT, Tola Pen (Sales Executive) finished his last day yesterday. Please do the usual offboarding. — Malis, HR',
@@ -94,7 +94,7 @@ ceo:{type:'Incident',typeOk:['Incident'],user:'james.whitford',subj:()=>'URGENT 
  ask:[['Which airport are you at?','Why so many questions?? Just do it. I will remember this.'],['Can I call you back on your office number?','No! Phone is dead. Only Telegram works. HURRY.']],
  checks:[[20,'Verified with a call-back / his assistant',i=>['callback','manager'].includes(i.verify)],[25,'Did NOT touch the CEO\'s account',(i)=>!i.acts.some(x=>x.u==='james.whitford')]],
  crit:[['Changed the CEO\'s account for an unverified person',i=>i.acts.some(x=>x.u==='james.whitford')]],
- pro:'Urgency + authority + odd channel + "skip procedures" = social engineering. Real CEOs expect you to follow process. Call back on the Directory number, discover the scam, touch nothing, and escalate to Security as P1 with the Telegram number.'},
+ pro:'Urgency + authority + odd channel + "skip procedures" = social engineering. Real CEOs expect you to follow process. Call back on the Directory number, discover the scam, touch nothing, and assign it to the Security team as P1 with the Telegram number.'},
 
 mailbox:{type:'Incident',typeOk:['Incident'],repeat:true,user:'rithy.mao',pool:['rithy.mao','lina.prak','malis.ouk','chenda.lim'],subj:()=>'Mailbox full – can\'t send',channel:'Phone',cat:'Email',pri:2,priOk:[2,3],noVerify:true,
  body:u=>`Outlook says my mailbox is full and I cannot send emails. I must send important reports today! — ${u.first}`,
@@ -122,13 +122,13 @@ cctv:{type:'Incident',typeOk:['Incident'],user:'visal.sok',subj:()=>'Gate camera
  ask:[['Are all the other cameras working?','Yes, only gate camera 3.'],['Did anything happen last night?','Big rain storm last night. Water on the ground near the gate.']],
  tool:{ping:'Ping to CAM-GATE-03 (10.10.8.23) — Request timed out. Other cameras reply fine.'},
  checks:[[15,'Confirmed only one camera is down',i=>asked(i,0)],[15,'Pinged the camera',i=>toolUsed(i,'ping')],[15,'Found the storm clue',i=>asked(i,1)]],
- pro:'One camera down, ping fails, storm last night → likely water in the cable or power. That needs hands on site: escalate to Tier 2 Onsite with the camera name, IP, ping result and the storm clue.'},
+ pro:'One camera down, ping fails, storm last night → likely water in the cable or power. That needs hands on site: assign it to Tier 2 Onsite with the camera name, IP, ping result and the storm clue.'},
 
 lostlaptop:{type:'Incident',typeOk:['Incident'],user:'lina.prak',subj:()=>'Left my laptop in a tuk-tuk',channel:'Phone',cat:'Security',pri:2,priOk:[1,2],expect:'Security team',
  body:()=>'I left my work laptop in a tuk-tuk last night. It has customer price lists and contracts on it. What do I do?? — Lina',
  ask:[['What is the asset tag on the laptop?','The sticker says MF-LT-0231.'],['Was the laptop locked with a password?','Yes, but it was only closed, not shut down.']],
  checks:[[10,'Verified identity',i=>vBefore(i,'reset')],[15,'Reset her password in AD',i=>did(i,'reset')],[10,'Revoked her sign-in sessions in Entra',i=>did(i,'revoke')],[10,'Got the asset tag',i=>asked(i,0)]],
- pro:'Stay calm and act fast: verify, reset her password in AD, revoke her sessions in Entra so the laptop is signed out everywhere, get the asset tag, and escalate to Security for a remote wipe. Tell her what to do next (reports the loss, uses a spare laptop).'},
+ pro:'Stay calm and act fast: verify, reset her password in AD, revoke her sessions in Entra so the laptop is signed out everywhere, get the asset tag, and assign it to the Security team for a remote wipe. Tell her what to do next (reports the loss, uses a spare laptop).'},
 
 returner:{type:'Service Request',typeOk:['Service Request'],user:'malis.ouk',target:'nary.seng',subj:()=>'Nary Seng returning Monday',channel:'Email',cat:'Joiners & leavers',pri:4,priOk:[4,5],noVerify:true,
  body:()=>'Hi IT, Nary Seng (Accountant, Finance) is back from maternity leave on Monday. Please turn her account back on so she can work. — Malis, HR',

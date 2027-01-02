@@ -7,7 +7,7 @@ let S=null;
 const UI={view:'queue',no:null,q:'',ou:'All'};
 
 function newState(){return {v:1,nextNo:1001,shiftsDone:0,shift:null,tix:{},ad:freshAD(),results:[],kb:[],
-  mgr:[{id:'welcome',from:'Vannak Sok, IT Manager',date:'Day 0',read:false,text:'Welcome to Mekong Freight, Chan! 👋\n\nYou start on the Help Desk (Level 1). Before your first shift, please read three articles in the KB tab: Impact, urgency & priority; Identity verification; and Writing to users.\n\nEvery change you make in Active Directory or Microsoft 365 must be done against a ticket, just like at any real company. I review your written replies every week, and after about 30 good tickets we\'ll talk about your promotion.\n\n— Vannak'}],
+  mgr:[{id:'welcome',from:'Vannak Sok, IT Manager',date:'Day 0',read:false,text:'Welcome to Mekong Freight, Chan! 👋\n\nYou start on the Help Desk (Level 1). Before your first shift, please read three articles in the Knowledge Base: Impact, urgency & priority; Identity verification; and Writing to users.\n\nEvery change you make in Active Directory or Microsoft 365 must be done against a ticket, just like at any real company. I review your written replies every week, and after about 30 good tickets we\'ll talk about your promotion.\n\n— Vannak'}],
   outbox:[],updatedAt:0,active:null,lastSummary:null,promo:null}}
 function load(){try{const v=JSON.parse(localStorage.getItem(SK));if(v&&v.v===1)return v}catch(e){}return newState()}
 function save(){S.updatedAt=Date.now();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}schedSync()}
@@ -24,7 +24,7 @@ function pickUser(def,taken){
 }
 function startShift(training){
   const n=S.shiftsDone;let plan;
-  if(training){plan={name:'🎓 Training shift with Mony',training:true,arr:[{d:'lockout',at:0,u:'leakhena.ros'},{d:'forgot',at:4,u:'sokun.vann'},{d:'access',at:9,u:'ratha.kim'}]};S.shift={no:0,name:plan.name,training:true,clock:0,arr:plan.arr.map(a=>({...a,done:false})),tix:[]};tick();save();return}
+  if(training){plan={name:'Training shift with Mony',training:true,arr:[{d:'lockout',at:0,u:'leakhena.ros'},{d:'forgot',at:4,u:'sokun.vann'},{d:'access',at:9,u:'ratha.kim'}]};S.shift={no:0,name:plan.name,training:true,clock:0,arr:plan.arr.map(a=>({...a,done:false})),tix:[]};tick();save();return}
   if(n<SHIFTS.length)plan={name:SHIFTS[n].name,arr:SHIFTS[n].t.map(([d,at])=>({d,at,u:TIX[d].user}))};
   else{const pool=[...REPEATS].sort(()=>Math.random()-.5);const taken=[];const arr=[];const ats=[0,6,14,22];
     for(const d of pool){if(arr.length>=4)break;const u=pickUser(TIX[d],taken);if(!u)continue;taken.push(u);arr.push({d,at:ats[arr.length],u})}
