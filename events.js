@@ -45,10 +45,11 @@ document.addEventListener('click',e=>{
   case 'note':noteSheet();break;
   case 'savenote':{const t=val('nt').trim();if(!t)break;i.log.push({t:nowT(),k:'note',txt:t});adv(1);save();closeSheet();render();break}
   case 'resolve':if(!i.triage)toast('Tip: categorise before closing — it counts.');resolveSheet();break;
-  case 'doresolve':{const r=val('rep').trim(),n=val('rnotes').trim(),code=val('rcode');if(r.length<5||n.length<3){toast('Fill in resolution notes and a comment to the caller');break}
+  case 'tpl':fillTpl(d.k,+d.n,d.t);break;
+  case 'doresolve':{if(/\[[^\]]*\]/.test(val('rep')+val('rnotes'))){toast('Fill in the [brackets] first');break}const r=val('rep').trim(),n=val('rnotes').trim(),code=val('rcode');if(r.length<5||n.length<3){toast('Fill in resolution notes and a comment to the caller');break}
     i.log.push({t:nowT(),k:'me',txt:r});i.log.push({t:nowT(),k:'note',txt:`Resolved – ${code}: ${n}`});closeSheet();closeTicket(i,{type:'resolve',code,reply:r,note:n});break}
   case 'escalate':escalateSheet();break;
-  case 'doescalate':{const t=val('team'),n=val('enote').trim(),r=val('erep').trim();if(!t||n.length<5){toast('Pick an assignment group and write work notes');break}
+  case 'doescalate':{if(/\[[^\]]*\]/.test(val('enote')+val('erep'))){toast('Fill in the [brackets] first');break}const t=val('team'),n=val('enote').trim(),r=val('erep').trim();if(!t||n.length<5){toast('Pick an assignment group and write work notes');break}
     if(r)i.log.push({t:nowT(),k:'me',txt:r});i.log.push({t:nowT(),k:'note',txt:'Reassigned to '+t+': '+n});closeSheet();closeTicket(i,{type:'escalate',team:t,note:n,reply:r});break}
   case 'debrief':showDebrief(S.tix[+d.no]);UI.view='ticket';render();break;
   // --- AD ---

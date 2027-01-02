@@ -1,5 +1,5 @@
 // Offline cache for Mekong IT. Bump VERSION on every deploy.
-const VERSION='mekong-it-v6';
+const VERSION='mekong-it-v8';
 const FILES=['./','index.html','trainer.html','sync.js','data.js','tickets.js','guides.js','icons.js','app.js','ui.js','events.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -79,7 +79,7 @@ const KB=[
 <tr><td>Vendor</td><td>Only via Tier 2</td></tr></table>
 <p><b>A good escalation note</b> says: who, what, since when, how many affected, what you already tried.</p>`},
 {id:'replies',t:'Writing to users',b:`<p>Keep it short and human:</p><p>1. <b>Greet</b> them by first name.</p><p>2. Say <b>what you did</b> (or who is now working on it).</p><p>3. Say <b>what they need to do</b>.</p><p>4. Ask them to <b>let you know</b> if it's still not working.</p>
-<p class="k">Example: "Hi Sophea, I've unlocked your account – you can log in now with your usual password. Let me know if you have any more trouble. – Chan, IT"</p>`},
+<p class="k">Example: "Hi Sophea, I've unlocked your account – you can log in now with your usual password. Let me know if you have any more trouble. – Chan, IT"</p><p><b>Resolution (technicians only):</b> Cause · Fix · Checked.</p><p><b>Notes when you assign:</b> Who · What · Since · Impact · Tried.</p><p>Use the <b>Templates</b> buttons in the Resolve and Assign windows, then fill in the [brackets].</p>`},
 {id:'software',t:'Approved software',b:`<p><b>Install freely:</b> Chrome, Adobe Acrobat Reader, 7-Zip, Zoom, Telegram Desktop.</p><p><b>Needs manager approval (paid licence):</b> Adobe Acrobat Pro, Microsoft Project, Visio.</p><p>Approver = the user's <b>own manager</b>.</p>`},
 {id:'security',t:'Phishing & scams',b:`<p>User reports a suspicious email → thank them, tell them <b>not to click</b>, escalate to <b>Security team</b> with who received it and whether anyone clicked.</p>
 <p><b>Urgent request + pressure + unusual channel</b> (Telegram, unknown number, "send the password here") = classic social engineering. Don't act. Verify with a call-back, then escalate to Security.</p>`},

@@ -217,6 +217,24 @@ function vMe(){
   <div class="card"><h3>${window.PWA?'Weekly report':'Sync & backup'}</h3>${window.PWA?'<p class="k">For your manager: tap <b>Copy weekly report</b> and paste it to Claude. Paste codes from Vannak into <b>Code from Vannak</b>.</p>':`<p class="k">${{offline:'Offline — everything is saved on this device.',pending:'Changes will sync when you have signal.',ok:'Synced with your manager.',busy:'Syncing…'}[syncState]}</p>`}
    <div class="btns">${window.PWA?`<button data-a="export">${ic('copy','sm')} Copy weekly report</button><button data-a="import">${ic('upload','sm')} Code from Vannak</button>`:'<button data-a="syncnow">Sync now</button><button data-a="export">Backup code</button><button data-a="import">Restore</button>'}<button data-a="theme">${ic('sun','sm')} Theme</button></div></div>`}
 
+
+// ---------- reply / resolution templates (like ServiceDesk Plus templates) ----------
+const TPL={
+ reply:[['Account unlocked','Hi {first},\n\nI\'ve unlocked your account. You can log in now with your usual password.\n\nLet me know if you have any more trouble.\n\nChan, IT'],
+  ['Password reset','Hi {first},\n\nI\'ve reset your password and given you a temporary one by phone. When you log in, you\'ll be asked to choose a new password.\n\nLet me know if it doesn\'t work.\n\nChan, IT'],
+  ['MFA reset (new phone)','Hi {first},\n\nI\'ve reset your sign-in verification (MFA). Next time you sign in, it will ask you to set up Microsoft Authenticator on your new phone. Just follow the steps on screen.\n\nLet me know if you get stuck.\n\nChan, IT'],
+  ['Access / group added','Hi {first},\n\nI\'ve added you to [group / folder] as approved by [manager]. Please sign out and back in, then try again.\n\nLet me know if you still can\'t open it.\n\nChan, IT'],
+  ['Software installed','Hi {first},\n\nI\'ve installed [software] on your computer. You\'ll find it in the Start menu.\n\nLet me know if you have any problems with it.\n\nChan, IT'],
+  ['Fixed (general)','Hi {first},\n\nI\'ve [what you did]. The cause was [simple reason]. [What they should do now].\n\nLet me know if it happens again.\n\nChan, IT'],
+  ['Request done for someone else','Hi {first},\n\nI\'ve [done the request] for [person]. [Any next step, e.g. how they get their password].\n\nLet me know if anything else is needed.\n\nChan, IT']],
+ res:[['Cause / Fix / Checked','Cause: [what was wrong]\nFix: [what you did, and where]\nChecked: [how you know it works]']],
+ note:[['Who / What / Since / Impact / Tried','Who: {name}, {dept}\nWhat: [the problem, with any error code]\nSince: [time]\nImpact: [how many people, any deadline]\nTried: [what you already did]']],
+ upd:[['Passed to another team','Hi {first},\n\nI\'ve passed this to our [team], who will contact you shortly. [Anything they should do meanwhile].\n\nChan, IT'],
+  ['Security report','Hi {first},\n\nThank you for reporting this. Please don\'t click any links in that email. I\'ve passed it to our Security team, who will check it.\n\nChan, IT']]};
+function tplMenu(kind,target){return `<div class="tplrow"><span class="k">${ic('note','sm')} Templates:</span>${TPL[kind].map(([l],n)=>`<button class="tplb" data-a="tpl" data-k="${kind}" data-n="${n}" data-t="${target}">${esc(l)}</button>`).join('')}</div>`}
+function fillTpl(kind,n,target){const i=cur(),u=U(i.user);const t=TPL[kind][n][1].replace(/\{first\}/g,u.first).replace(/\{name\}/g,u.first+' '+u.last).replace(/\{dept\}/g,u.dept);
+  const el=$('#'+target);el.value=t;el.focus();const k=t.indexOf('[');if(k>=0){const e=t.indexOf(']',k);el.setSelectionRange(k,e+1)}}
+
 // ---------- request action sheets ----------
 function cur(){return S.tix[UI.no]}
 function askSheet(){const i=cur(),def=T(i);sheet(`<div class="shh"><h3>Reply to ${esc(U(i.user).first)}</h3>${X}</div><p class="k">Ask a question. Each one takes 3 minutes.</p>
@@ -247,13 +265,13 @@ function noteSheet(){sheet(`<div class="shh"><h3>Add Notes</h3>${X}</div><p clas
 const CODES=[['Solved (Permanently)','Success – permanently fixed'],['Solved (Workaround)','Success – workaround in place'],['Not Solved (Not Reproducible)','Unable to reproduce'],['Not Solved (Too Costly)','Cancelled']];
 function resolveSheet(){const i=cur();sheet(`<div class="shh"><h3>Resolve ${tk(i.no)}</h3>${X}</div>
  <label>Closure code<select id="rcode">${CODES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
- <label>Resolution (technicians only)<textarea id="rnotes" rows="3" placeholder="What was wrong and what fixed it"></textarea></label>
- <label>Reply to ${esc(U(i.user).first)}<textarea id="rep" rows="5" placeholder="Hi ${esc(U(i.user).first)}, …"></textarea></label>
+ <label for="rnotes">Resolution (technicians only)</label>${tplMenu('res','rnotes')}<textarea id="rnotes" rows="3" placeholder="Cause: … Fix: … Checked: …"></textarea>
+ <label for="rep">Reply to ${esc(U(i.user).first)}</label>${tplMenu('reply','rep')}<textarea id="rep" rows="7" placeholder="Hi ${esc(U(i.user).first)}, …"></textarea>
  <button class="link sm" data-a="kb" data-id="replies">${ic('help','sm')} Writing to users</button><button class="pri-btn" data-a="doresolve">Resolve request</button>`)}
 function escalateSheet(){const i=cur();sheet(`<div class="shh"><h3>Assign ${tk(i.no)}</h3>${X}</div>
  <label>Group<select id="team"><option value="">-- Select --</option>${TEAMS.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label>
- <label>Notes for the group<textarea id="enote" rows="5" placeholder="Who, what, since when, how many affected, what I tried…"></textarea></label>
- <label>Reply to ${esc(U(i.user).first)}<textarea id="erep" rows="3" placeholder="Hi ${esc(U(i.user).first)}, …"></textarea></label>
+ <label for="enote">Notes for the group</label>${tplMenu('note','enote')}<textarea id="enote" rows="6" placeholder="Who, what, since when, how many affected, what I tried…"></textarea>
+ <label for="erep">Reply to ${esc(U(i.user).first)}</label>${tplMenu('upd','erep')}<textarea id="erep" rows="5" placeholder="Hi ${esc(U(i.user).first)}, …"></textarea>
  <button class="link sm" data-a="kb" data-id="escalation">${ic('help','sm')} Escalation matrix</button><button class="pri-btn" data-a="doescalate">Assign</button>`)}
 const strong=p=>p.length>=8&&[/[A-Z]/,/[a-z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(p)).length>=3;
 function pwdSheet(sam){const u=U(sam);sheet(wdlg('Reset Password',`

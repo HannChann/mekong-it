@@ -38,7 +38,7 @@ function spawn(a){
   def.setup&&def.setup(u,S.ad);
   i.log.push({t:a.at,k:'msg',who:a.u,txt:def.body(u)});
   S.tix[i.no]=i;S.shift.tix.push(i.no);a.done=true;
-  if(a.at>0)toast(`New ticket ${tk(i.no)} from ${u.first}`);
+  if(a.at>0)toast(`New request ${tk(i.no)} from ${u.first}`);
 }
 function tick(){
   if(!S.shift)return;const c=S.shift.clock;
