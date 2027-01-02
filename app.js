@@ -121,7 +121,7 @@ function closeTicket(i,outcome){
   showDebrief(i);
 }
 function endShift(){
-  if(S.shift.training){const keep=new Set();Object.keys(S.tix).forEach(k=>{if(S.tix[k].training)delete S.tix[k]});S.shift=null;S.active=null;S.trained=true;save();sheet(`<div class="shh"><h3>Training done 🎓</h3>${X}</div><p>Mony: "Nice. You've seen the 5 steps: read, categorise, check, fix, close. From now on you're on your own, but you can still tap <b>Ask Mony</b> on any ticket (costs 3 points)."</p><button class="pri-btn" data-a="close">Back to queue</button>`);render();return}
+  if(S.shift.training){const keep=new Set();Object.keys(S.tix).forEach(k=>{if(S.tix[k].training)delete S.tix[k]});S.shift=null;S.active=null;S.trained=true;save();sheet(`<div class="shh"><h3>Training done</h3>${X}</div><p>Mony: "Nice. You've seen the 5 steps: read, categorise, check, fix, close. From now on you're on your own, but you can still tap <b>Ask Mony</b> on any request (costs 3 points)."</p><button class="pri-btn" data-a="close">Back to requests</button>`);render();return}
   const rs=S.results.filter(r=>r.shift===S.shift.no);const avg=rs.length?Math.round(rs.reduce((a,r)=>a+r.score,0)/rs.length):0;
   S.lastSummary={no:S.shift.no,name:S.shift.name,n:rs.length,avg,sla:rs.filter(r=>r.sla).length,sec:rs.filter(r=>r.sec).length};
   S.outbox.push({k:'shift',id:'shift-'+S.shift.no,data:{...S.lastSummary,date:new Date().toISOString()}});
